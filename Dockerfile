@@ -9,10 +9,10 @@ RUN npm run build
 
 FROM php:8.5-cli-bookworm
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    git unzip libicu-dev libonig-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" gd intl mbstring opcache pdo_sqlite zip \
+COPY --from=ghcr.io/mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+RUN install-php-extensions gd intl mbstring opcache pdo_sqlite zip
+
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
